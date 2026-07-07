@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareBridge Authorization Hub</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #687386;
+      --line: #dbe1ea;
+      --blue: #1c64f2;
+      --blue-dark: #1649ad;
+      --green: #138a55;
+      --red: #c73535;
+      --amber: #aa6a00;
+      --teal: #0f766e;
+      --shadow: 0 10px 30px rgba(23, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    button:hover { background: var(--blue-dark); }
+    button.secondary { background: #e9edf5; color: var(--ink); }
+    button.secondary:hover { background: #dbe2ee; }
+    button.success { background: var(--green); }
+    button.danger { background: var(--red); }
+    button.ghost { background: transparent; color: var(--blue); padding: 0 8px; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+    }
+
+    .sidebar {
+      background: #111827;
+      color: #f9fafb;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: #22c55e;
+      color: #102018;
+      font-weight: 900;
+    }
+
+    .role-tabs {
+      display: grid;
+      gap: 8px;
+    }
+
+    .role-tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+    }
+
+    .role-tab.active {
+      background: #243044;
+      border-color: #39465f;
+      color: #fff;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      color: #aab4c5;
+      line-height: 1.5;
+      font-size: 13px;
+      border-top: 1px solid #2d374b;
+      padding-top: 16px;
+    }
+
+    .main {
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 780px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .metric, .panel, .request-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 8px;
+    }
+
+    .metric {
+      padding: 16px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .metric strong {
+      font-size: 28px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #334155;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      min-height: 42px;
+      padding: 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .copilot {
+      border-left: 4px solid var(--teal);
+      background: #f0fdfa;
+      padding: 14px;
+      border-radius: 7px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .copilot-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .score {
+      min-width: 70px;
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      background: #ccfbf1;
+      font-weight: 800;
+      color: #0f766e;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      background: #fff;
+      border: 1px solid #b8ebe2;
+      border-radius: 6px;
+      padding: 10px;
+      line-height: 1.4;
+      color: #23413e;
+    }
+
+    .requests {
+      display: grid;
+      gap: 12px;
+    }
+
+    .request-card {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .request-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .request-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .status {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status.pending { background: #fff4d6; color: var(--amber); }
+    .status.approved { background: #dcfce7; color: var(--green); }
+    .status.rejected { background: #fee2e2; color: var(--red); }
+    .status.needs-info { background: #e0f2fe; color: #0369a1; }
+
+    .timeline {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .notification {
+      display: flex;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      line-height: 1.4;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--blue);
+      margin-top: 5px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .summary, .layout, .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .main { padding: 18px; }
+      .topbar, .request-head, .copilot-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .summary { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CB</div>
+        <span>CareBridge</span>
+      </div>
+      <div class="role-tabs" aria-label="Module selection">
+        <button class="role-tab active" data-view="provider" type="button">Provider module</button>
+        <button class="role-tab" data-view="payer" type="button">Payer module</button>
+      </div>
+      <div class="sidebar-note">
+        Smart FHIR-style authorization exchange with AI checks before submission and live dashboard notifications.
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div>
+          <h1 id="pageTitle">Provider Authorization Workspace</h1>
+          <p class="subtitle" id="pageSubtitle">Healthcare department staff can complete patient, disease, insurance, and service details, then run copilot validation before sending to the payer.</p>
+        </div>
+        <button class="secondary" id="seedBtn" type="button">Load sample</button>
+      </section>
+
+      <section class="summary" aria-label="Request summary">
+        <div class="metric"><strong id="totalCount">0</strong><span>Total requests</span></div>
+        <div class="metric"><strong id="pendingCount">0</strong><span>Pending payer review</span></div>
+        <div class="metric"><strong id="needsInfoCount">0</strong><span>Needs correction</span></div>
+        <div class="metric"><strong id="approvedCount">0</strong><span>Approved</span></div>
+      </section>
+
+      <section id="providerView" class="layout">
+        <div class="panel">
+          <h2>Prior Authorization Form</h2>
+          <form id="authForm">
+            <div class="form-grid">
+              <label>Provider department
+                <input name="department" value="Cardiology" required>
+              </label>
+              <label>Provider NPI
+                <input name="npi" placeholder="10 digit NPI" inputmode="numeric" maxlength="10" required>
+              </label>
+              <label>Patient name
+                <input name="patientName" placeholder="Full name" required>
+              </label>
+              <label>Patient ID
+                <input name="patientId" placeholder="MRN or member-linked ID" required>
+              </label>
+              <label>Date of birth
+                <input name="dob" type="date" required>
+              </label>
+              <label>Insurance payer
+                <select name="payer" required>
+                  <option value="">Select payer</option>
+                  <option>Blue Shield Insurance</option>
+                  <option>Aetna Health</option>
+                  <option>UnitedCare</option>
+                  <option>Humana</option>
+                </select>
+              </label>
+              <label>Member ID
+                <input name="memberId" placeholder="Insurance member ID" required>
+              </label>
+              <label>Plan type
+                <select name="planType" required>
+                  <option value="">Select plan</option>
+                  <option>HMO</option>
+                  <option>PPO</option>
+                  <option>Medicare Advantage</option>
+                  <option>Commercial</option>
+                </select>
+              </label>
+              <label>Disease / diagnosis
+                <input name="diagnosis" placeholder="Example: Coronary artery disease" required>
+              </label>
+              <label>ICD-10 code
+                <input name="icd10" placeholder="Example: I25.10" required>
+              </label>
+              <label>Requested service
+                <input name="service" placeholder="Example: Cardiac MRI" required>
+              </label>
+              <label>CPT / procedure code
+                <input name="cpt" placeholder="Example: 75561" required>
+              </label>
+              <label class="wide">Clinical notes
+                <textarea name="notes" placeholder="Symptoms, failed treatment, test results, medical necessity" required></textarea>
+              </label>
+              <label class="wide">Attachments
+                <input name="attachments" placeholder="Example: lab report, physician notes, imaging report">
+              </label>
+            </div>
+            <div class="actions">
+              <button id="validateBtn" type="button">Validate with AI Copilot</button>
+              <button id="submitBtn" type="submit" class="success" disabled>Submit to payer</button>
+              <button type="reset" class="secondary">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="panel">
+          <h2>AI Copilot Review</h2>
+          <div class="copilot">
+            <div class="copilot-head">
+              <div>
+                <strong>Submission readiness</strong>
+                <div class="meta">Copilot checks completeness, coding format, payer data, and medical necessity signals.</div>
+              </div>
+              <div class="score" id="score">--</div>
+            </div>
+            <ul class="check-list" id="copilotList">
+              <li>Run validation to receive corrections before payer submission.</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+
+      <section id="payerView" class="layout hidden">
+        <div class="panel">
+          <h2>Payer Review Queue</h2>
+          <div class="requests" id="payerRequests"></div>
+        </div>
+        <aside class="panel">
+          <h2>Dashboard Notifications</h2>
+          <div class="requests" id="notifications"></div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const initialRequests = [
+      {
+        id: "AUTH-1001",
+        patientName: "Ravi Kumar",
+        patientId: "MRN-44210",
+        department: "Cardiology",
+        payer: "Blue Shield Insurance",
+        memberId: "BS-728441",
+        diagnosis: "Coronary artery disease",
+        icd10: "I25.10",
+        service: "Cardiac MRI",
+        cpt: "75561",
+        status: "pending",
+        notes: "Chest pain with abnormal stress test. Prior ECG and lab reports attached.",
+        timeline: ["Provider submitted request", "Payer queue received request"]
+      },
+      {
+        id: "AUTH-1002",
+        patientName: "Meera Shah",
+        patientId: "MRN-77103",
+        department: "Orthopedics",
+        payer: "Aetna Health",
+        memberId: "AH-320118",
+        diagnosis: "Lumbar radiculopathy",
+        icd10: "M54.16",
+        service: "Lumbar spine MRI",
+        cpt: "72148",
+        status: "needs-info",
+        notes: "Back pain for 8 weeks; conservative therapy details missing.",
+        timeline: ["Provider submitted request", "Payer requested additional therapy documentation"]
+      }
+    ];
+
+    let requests = [...initialRequests];
+    let notifications = [
+      "AUTH-1002 needs correction: attach conservative treatment history.",
+      "AUTH-1001 is waiting for payer medical review."
+    ];
+    let lastValidationPassed = false;
+
+    const form = document.querySelector("#authForm");
+    const submitBtn = document.querySelector("#submitBtn");
+    const score = document.querySelector("#score");
+    const copilotList = document.querySelector("#copilotList");
+
+    function serializeForm() {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+
+    function validateRequest(data) {
+      const checks = [];
+      const npiValid = /^\d{10}$/.test(data.npi || "");
+      const icdValid = /^[A-TV-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$/i.test(data.icd10 || "");
+      const cptValid = /^\d{5}$/.test(data.cpt || "");
+      const notesUseful = (data.notes || "").trim().split(/\s+/).filter(Boolean).length >= 8;
+      const hasAttachmentSignal = /(report|lab|note|image|scan|ecg|mri|xray|history)/i.test(data.attachments || data.notes || "");
+
+      checks.push(npiValid ? "Provider NPI format is valid." : "Enter a 10 digit provider NPI.");
+      checks.push(icdValid ? "ICD-10 code format looks valid." : "Use a valid ICD-10 diagnosis code, such as I25.10.");
+      checks.push(cptValid ? "Procedure code format looks valid." : "Use a 5 digit CPT or procedure code.");
+      checks.push(notesUseful ? "Clinical notes include enough context for medical necessity review." : "Add symptoms, duration, failed treatment, and test results to clinical notes.");
+      checks.push(hasAttachmentSignal ? "Supporting documentation is referenced." : "Reference or attach supporting documents before submission.");
+
+      const requiredComplete = ["department", "patientName", "patientId", "dob", "payer", "memberId", "planType", "diagnosis", "service"].every((key) => (data[key] || "").trim());
+      checks.unshift(requiredComplete ? "Required patient, disease, and insurance fields are complete." : "Complete all required patient, disease, and insurance fields.");
+
+      const passed = requiredComplete && npiValid && icdValid && cptValid && notesUseful && hasAttachmentSignal;
+      const readiness = Math.round((checks.filter((item) => !/Enter|Use a valid|Add|Reference|Complete all/.test(item)).length / checks.length) * 100);
+      return { checks, passed, readiness };
+    }
+
+    function renderCopilot(result) {
+      score.textContent = `${result.readiness}%`;
+      copilotList.innerHTML = result.checks.map((item) => `<li>${item}</li>`).join("");
+      submitBtn.disabled = !result.passed;
+      lastValidationPassed = result.passed;
+    }
+
+    function statusLabel(status) {
+      return {
+        pending: "Pending",
+        approved: "Approved",
+        rejected: "Rejected",
+        "needs-info": "Needs info"
+      }[status];
+    }
+
+    function renderSummary() {
+      document.querySelector("#totalCount").textContent = requests.length;
+      document.querySelector("#pendingCount").textContent = requests.filter((r) => r.status === "pending").length;
+      document.querySelector("#needsInfoCount").textContent = requests.filter((r) => r.status === "needs-info" || r.status === "rejected").length;
+      document.querySelector("#approvedCount").textContent = requests.filter((r) => r.status === "approved").length;
+    }
+
+    function renderPayerQueue() {
+      const payerRequests = document.querySelector("#payerRequests");
+      payerRequests.innerHTML = requests.map((request) => `
+        <article class="request-card">
+          <div class="request-head">
+            <div>
+              <h3>${request.id} · ${request.patientName}</h3>
+              <div class="meta">${request.department} · ${request.payer} · Member ${request.memberId}</div>
+            </div>
+            <span class="status ${request.status}">${statusLabel(request.status)}</span>
+          </div>
+          <div class="meta"><strong>${request.service}</strong> for ${request.diagnosis} (${request.icd10}, CPT ${request.cpt})</div>
+          <div class="meta">${request.notes}</div>
+          <div class="actions">
+            <button class="success" type="button" onclick="updateStatus('${request.id}', 'approved')">Accept</button>
+            <button class="danger" type="button" onclick="updateStatus('${request.id}', 'rejected')">Reject</button>
+            <button class="secondary" type="button" onclick="updateStatus('${request.id}', 'needs-info')">Need info</button>
+          </div>
+          <div class="timeline">
+            ${request.timeline.map((item) => `<span>${item}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderNotifications() {
+      const target = document.querySelector("#notifications");
+      target.innerHTML = notifications.map((message) => `
+        <div class="notification"><span class="dot"></span><span>${message}</span></div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderPayerQueue();
+      renderNotifications();
+    }
+
+    window.updateStatus = function updateStatus(id, status) {
+      const request = requests.find((item) => item.id === id);
+      if (!request) return;
+      request.status = status;
+      const message = status === "approved"
+        ? `${id} approved by payer and provider dashboard notified.`
+        : status === "rejected"
+          ? `${id} rejected by payer and returned to provider.`
+          : `${id} marked needs info; provider correction requested.`;
+      request.timeline.push(message);
+      notifications.unshift(message);
+      renderAll();
+    };
+
+    document.querySelector("#validateBtn").addEventListener("click", () => {
+      renderCopilot(validateRequest(serializeForm()));
+    });
+
+    form.addEventListener("input", () => {
+      submitBtn.disabled = true;
+      lastValidationPassed = false;
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = serializeForm();
+      const result = validateRequest(data);
+      renderCopilot(result);
+      if (!lastValidationPassed) return;
+
+      const id = `AUTH-${1001 + requests.length}`;
+      requests.unshift({
+        ...data,
+        id,
+        status: "pending",
+        timeline: ["Provider submitted request", "Payer dashboard notified"]
+      });
+      notifications.unshift(`${id} submitted by ${data.department}; payer review queue updated.`);
+      form.reset();
+      submitBtn.disabled = true;
+      score.textContent = "--";
+      copilotList.innerHTML = "<li>Request submitted successfully. Start a new authorization or switch to payer module.</li>";
+      renderAll();
+    });
+
+    document.querySelector("#seedBtn").addEventListener("click", () => {
+      form.department.value = "Cardiology";
+      form.npi.value = "1234567890";
+      form.patientName.value = "Ananya Rao";
+      form.patientId.value = "MRN-88421";
+      form.dob.value = "1982-05-18";
+      form.payer.value = "UnitedCare";
+      form.memberId.value = "UC-908177";
+      form.planType.value = "PPO";
+      form.diagnosis.value = "Atrial fibrillation";
+      form.icd10.value = "I48.91";
+      form.service.value = "Echocardiogram";
+      form.cpt.value = "93306";
+      form.notes.value = "Patient has recurrent palpitations, abnormal ECG, failed beta blocker therapy, and requires imaging to guide treatment.";
+      form.attachments.value = "ECG report, physician notes, lab report";
+      renderCopilot(validateRequest(serializeForm()));
+    });
+
+    document.querySelectorAll(".role-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".role-tab").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        const provider = tab.dataset.view === "provider";
+        document.querySelector("#providerView").classList.toggle("hidden", !provider);
+        document.querySelector("#payerView").classList.toggle("hidden", provider);
+        document.querySelector("#pageTitle").textContent = provider ? "Provider Authorization Workspace" : "Payer Processing Dashboard";
+        document.querySelector("#pageSubtitle").textContent = provider
+          ? "Healthcare department staff can complete patient, disease, insurance, and service details, then run copilot validation before sending to the payer."
+          : "Insurance teams can review incoming authorization requests, process accept or reject decisions, and notify providers from one dashboard.";
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
